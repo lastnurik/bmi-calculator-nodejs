@@ -6,8 +6,8 @@
     <title>BMI Calculator</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(120deg, #f4f6f8 60%, #e3eafc 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -16,38 +16,49 @@
         }
         h2 {
             margin-top: 30px;
+            color: #2c3e50;
+            letter-spacing: 1px;
         }
         form {
             background: #fff;
-            padding: 24px 32px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 28px 36px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            min-width: 300px;
+            gap: 16px;
+            min-width: 320px;
         }
         label {
             font-weight: 500;
+            margin-bottom: 2px;
+            color: #34495e;
         }
         input[type="number"] {
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 10px;
+            border: 1px solid #bfc9d1;
+            border-radius: 6px;
             font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="number"]:focus {
+            border-color: #007bff;
+            outline: none;
         }
         button {
             background: #007bff;
             color: #fff;
             border: none;
-            padding: 10px 0;
-            border-radius: 5px;
+            padding: 12px 0;
+            border-radius: 6px;
             font-size: 1rem;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px rgba(0,123,255,0.08);
         }
         button:hover {
             background: #0056b3;
+            box-shadow: 0 4px 12px rgba(0,123,255,0.12);
         }
         .error-message {
             color: #d32f2f;
@@ -56,17 +67,72 @@
             min-height: 1.2em;
             display: block;
         }
-        
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
     <h2>BMI Calculator</h2>
-    <form id="bmiForm" action="/calculate-bmi" method="POST" onsubmit="return validateForm()">
+    <div style="max-width: 600px; margin-bottom: 24px; background: #eef2f7; border-radius: 10px; padding: 18px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <h3>About this Web App</h3>
+        <p>This simple BMI Calculator helps you estimate your Body Mass Index (BMI) and provides health recommendations based on your result. Optionally, you can enter your waist circumference and age to get an estimated Density of Fatness.</p>
+        <h3>Formulas Used</h3>
+        <ul style="margin-top:10px;">
+            <li><strong>BMI Formula:</strong> <br>
+                <span style="background:#fff;padding:2px 8px;border-radius:5px;display:inline-block;margin-top:4px;">BMI = Weight (kg) / [Height (m)]²</span>
+            </li>
+            <li><strong>Waist-to-Height Ratio (WHtR):</strong> <br>
+                <span style="background:#fff;padding:2px 8px;border-radius:5px;display:inline-block;margin-top:4px;">WHtR = Waist Circumference (cm) / Height (cm)</span>
+                <br><span style="color:#888;font-size:0.95em;">*WHtR is a simple indicator of health risk. A value above 0.5 may indicate increased risk.</span>
+                <ul style="margin-top:6px;">
+                    <li><strong>Extremely Slim:</strong> WHtR &lt; 0.4</li>
+                    <li><strong>Healthy:</strong> 0.4 &le; WHtR &lt; 0.5</li>
+                    <li><strong>Overweight:</strong> 0.5 &le; WHtR &lt; 0.6</li>
+                    <li><strong>Very Overweight:</strong> WHtR &ge; 0.6</li>
+                </ul>
+            </li>
+            <li><strong>Hip-to-Height Ratio (HHtR):</strong> <br>
+                <span style="background:#fff;padding:2px 8px;border-radius:5px;display:inline-block;margin-top:4px;">HHtR = Hip Circumference (cm) / Height (cm)</span>
+                <br><span style="color:#888;font-size:0.95em;">*HHtR is another simple indicator for body composition.</span>
+                <ul style="margin-top:6px;">
+                    <li><strong>Low:</strong> HHtR &lt; 0.45</li>
+                    <li><strong>Average:</strong> 0.45 &le; HHtR &lt; 0.55</li>
+                    <li><strong>High:</strong> 0.55 &le; HHtR &lt; 0.65</li>
+                    <li><strong>Very High:</strong> HHtR &ge; 0.65</li>
+                </ul>
+            </li>
+        </ul>
+        <h3>What is BMI?</h3>
+        <p>BMI (Body Mass Index) is a widely used indicator of body fatness, calculated as your weight divided by the square of your height. It helps categorize your health status as Underweight, Normal, Overweight, or Obese.</p>
+        <ul style="margin-top:10px;">
+            <li><strong>Underweight:</strong> BMI &lt; 18.5</li>
+            <li><strong>Normal weight:</strong> 18.5 &le; BMI &lt; 24.9</li>
+            <li><strong>Overweight:</strong> 25 &le; BMI &lt; 29.9</li>
+            <li><strong>Obese:</strong> BMI &ge; 30</li>
+        </ul>
+        <p><em>Note: BMI is a general guideline and may not apply to all individuals. For a full health assessment, consult a medical professional.</em></p>
+    </div>
+    <form id="bmiForm" action="/calculate-bmi" method="POST" onsubmit="return validateForm()" style="margin-bottom: 48px;">
         <div class="error-message" id="errorMsg"></div>
-        <label for="weight">Weight (kg):</label>
-        <input type="number" id="weight" name="weight" step="0.1" required>
-        <label for="height">Height (cm):</label>
-        <input type="number" id="height" name="height" step="0.1" required>
+        <div class="form-section">
+            <label for="weight">Weight (kg):</label>
+            <input type="number" id="weight" name="weight" step="0.1" required>
+        </div>
+        <div class="form-section">
+            <label for="height">Height (cm):</label>
+            <input type="number" id="height" name="height" step="0.1" required>
+        </div>
+        <div class="form-section">
+            <label for="waist">Waist Circumference (cm) <span style="color:#888;font-size:0.95em;">(optional, for WHtR)</span>:</label>
+            <input type="number" id="waist" name="waist" step="0.1" min="0">
+        </div>
+        <div class="form-section">
+            <label for="hip">Hip Circumference (cm) <span style="color:#888;font-size:0.95em;">(optional, for HHtR)</span>:</label>
+            <input type="number" id="hip" name="hip" step="0.1" min="0">
+        </div>
         <button type="submit">Calculate BMI</button>
     </form>
     <div class="bmi-result" id="bmiResult"></div>
@@ -74,9 +140,16 @@
         function validateForm() {
             const weight = parseFloat(document.getElementById('weight').value);
             const height = parseFloat(document.getElementById('height').value);
+            const waistVal = document.getElementById('waist').value;
+            const hipVal = document.getElementById('hip').value;
+            const waist = waistVal === '' ? null : parseFloat(waistVal);
+            const hip = hipVal === '' ? null : parseFloat(hipVal);
             const errorMsg = document.getElementById('errorMsg');
-            if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
-                errorMsg.textContent = 'Please enter positive numbers for weight and height.';
+            if (
+                isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0 ||
+                (waist !== null && waist < 0) || (hip !== null && hip < 0)
+            ) {
+                errorMsg.textContent = 'Please enter valid positive numbers for required fields.';
                 return false;
             }
             errorMsg.textContent = '';
